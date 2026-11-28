@@ -432,12 +432,21 @@ function activityHtml(a) {
   if (!a?.available) return `<section class="a-section" id="activity" aria-labelledby="h-act">${head}
     <p class="empty">${a?.error ? 'Couldn’t load activity. Check the database connection.' : 'No activity yet.'}</p></section>`;
   if (!a.events) return `<section class="a-section" id="activity" aria-labelledby="h-act">${head}<p class="empty">No activity in this range yet.</p></section>`;
-  const steps = a.steps.map(([s, n]) => [s, `${n} (${pct(n, a.visits)} of visits)`]);
+  const steps = a.steps.map(([s, n]) => [s, `${n} (${pct(n, a.visits)} of page loads)`]);
+  // Unique visitors (Nov 28 2026): counted per browser from a "last visit" date kept on the phone.
+  const v = a.visitors || { today: {}, month: {}, per_day: [] };
+  const monthName = v.month.month ? new Date(v.month.month + '-15T12:00:00Z').toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' }) : 'this month';
+  const sinceText = v.since ? new Date(v.since + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : null;
+  const perDay = (v.per_day || []).map(([d, loads, uniq, fresh]) => [
+    new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }),
+    loads, v.since && d >= v.since ? uniq : '—', v.since && d >= v.since ? fresh : '—']);
   const cu = a.cant_use;
   return `<section class="a-section" id="activity" aria-labelledby="h-act">${head}
     ${recentHtml(a.recent_visits || [])}
     <div class="counts">
-      <div class="count"><b>${a.visits}</b><span>Visits</span></div>
+      <div class="count"><b>${v.page_loads ?? a.visits}</b><span>Page loads</span></div>
+      <div class="count"><b>${v.since ? v.today.unique : '—'}</b><span>Unique visitors today${v.since ? ` (${v.today.new} new this month · ${v.today.returning} returning)` : ''}</span></div>
+      <div class="count"><b>${v.since ? v.month.unique : '—'}</b><span>Unique visitors in ${esc(monthName)}</span></div>
       <div class="count"><b>${a.plans}</b><span>Grocery plans built</span></div>
       <div class="count"><b>${a.boxes}</b><span>Food boxes</span></div>
       <div class="count"><b>${money(a.budget_total)}</b><span>Grocery dollars planned</span></div>
@@ -445,7 +454,9 @@ function activityHtml(a) {
       <div class="count"><b>${a.came_back?.count ?? 0}</b><span>Came back to their plan${a.came_back?.median_days != null ? ` (typically ${a.came_back.median_days} day${a.came_back.median_days === 1 ? '' : 's'} later)` : ''}</span></div>
     </div>
     <div class="act-grid">
-      <div><h3>Visits per day</h3>${table(a.per_day, ['Day', 'Visits'])}</div>
+      <div><h3>Visitors per day</h3>
+        <p class="a-hint">${sinceText ? `Unique visitors counted since ${sinceText}: each phone or browser once a day, however often it reloads. Opening the site in an app (like Threads) and later in Safari counts twice. iPhones forget the note after about a week away, so returning visitors can show as new.` : 'Unique visitors start counting with the next visit.'}${v.since && v.today.unique ? ` Today: ${v.today.unique} unique visitors, ${a.plans_today} plans or boxes (${pct(a.plans_today, v.today.unique)}).` : ''}</p>
+        ${table(perDay, ['Day (Central)', 'Page loads', 'Unique visitors', 'New this month'])}</div>
       <div><h3>Where people stop</h3>${table(steps, ['Question finished', 'Visits'], k => PRETTY.step[k] || k)}</div>
       <div><h3>Budget pressure</h3>${table([
         ['Under $6.22/person/day (below the average SNAP benefit)', a.pressure.under_snap],

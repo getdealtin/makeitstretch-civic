@@ -50,7 +50,9 @@ const foodWords = v => (Array.isArray(v) ? [...new Set(v.map(cleanFoodWord).filt
 
 /** Allowed events and, for each, the only fields kept (anything else is dropped). */
 export const SCHEMA = {
-  page_view: { src: slug, ref: site },  // source tag (checked against the city's list in the route); referring site's name
+  // source tag (checked against the city's list in the route); referring site's name; uv = kind of load for
+  // unique visitors (public/keep.js visitKind, Nov 28 2026)
+  page_view: { src: slug, ref: site, uv: oneOf(['new', 'returning', 'repeat', 'unknown']) },
   step_completed: { step: oneOf(['budget', 'days', 'people', 'zip', 'prefs']) },
   plan_built: {
     budget: num(1, 9999), days: int(1, 31), people: int(1, 20), zip,
@@ -109,7 +111,36 @@ const bandOf = mi => BANDS.find(([max]) => mi < max)[1];
  * @param {(zip: string) => ({nearest_full_miles:number|null, full:number, other_grocery:number, markets:number,
  *   convenience:number, dollar_or_other:number}|null)} mixFor  a ZIP code's store mix (server/stores.js storeMix)
  */
-export function summarize(events, roles = { benefits: [], food_help: [] }, names = { recipes: {}, foods: {} }, mixFor = () => null) {
+/** A timestamp's calendar day in Austin (Central time), 'YYYY-MM-DD'. */
+const CENTRAL = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' });
+export const centralDay = t => CENTRAL.format(new Date(t));
+
+/**
+ * Unique visitors (Nov 28 2026), from page views' kind of load (public/keep.js visitKind). Days are Central
+ * time. A browser counts once a day (new + returning) and once a month (new). monthViews = this month's
+ * page views, which may reach back before the admin's date range.
+ */
+export function uniqueVisitors(views, monthViews = views, now = Date.now()) {
+  const today = centralDay(now), month = today.slice(0, 7);
+  const isUnique = e => e.data.uv === 'new' || e.data.uv === 'returning';
+  const tracked = views.filter(e => e.data.uv);
+  const days = {};
+  for (const e of views) {
+    const d = (days[centralDay(e.created_at)] ||= { loads: 0, unique: 0, new: 0 });
+    d.loads++; if (isUnique(e)) d.unique++; if (e.data.uv === 'new') d.new++;
+  }
+  const t = days[today] || { loads: 0, unique: 0, new: 0 };
+  return {
+    since: tracked.length ? centralDay(tracked[0].created_at) : null,
+    page_loads: views.length,
+    today: { day: today, loads: t.loads, unique: t.unique, new: t.new, returning: t.unique - t.new },
+    month: { month, unique: monthViews.filter(e => e.data.uv === 'new' && centralDay(e.created_at).startsWith(month)).length },
+    unknown: views.filter(e => e.data.uv === 'unknown').length,
+    per_day: Object.keys(days).sort().slice(-30).reverse().map(d => [d, days[d].loads, days[d].unique, days[d].new]),
+  };
+}
+
+export function summarize(events, roles = { benefits: [], food_help: [] }, names = { recipes: {}, foods: {} }, mixFor = () => null, { monthViews, now } = {}) {
   const by = e => events.filter(x => x.event === e);
   const count = (rows, f) => rows.reduce((m, r) => { for (const k of [].concat(f(r) ?? [])) m[k] = (m[k] || 0) + 1; return m; }, {});
   const top = (m, n = 15) => Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, n);
@@ -135,6 +166,8 @@ export function summarize(events, roles = { benefits: [], food_help: [] }, names
     sessions: sessions.size,
     visits: new Set(by('page_view').map(e => e.session_id)).size,
     per_day,
+    visitors: uniqueVisitors(by('page_view'), monthViews, now),
+    plans_today: events.filter(e => (e.event === 'plan_built' || e.event === 'box_built') && centralDay(e.created_at) === centralDay(now ?? Date.now())).length,
     plans: plans.length,
     boxes: boxes.length,
     returns: count(by('plan_reopened'), e => e.data.source || 'unknown'),

@@ -270,7 +270,11 @@ export function mountDirectory(app, { getDb, priceStatus = () => null, adminKey 
     const days = [7, 30, 90, 365].includes(Number(daysParam)) ? Number(daysParam) : 30;
     const since = new Date(Date.now() - days * 864e5).toISOString();
     try {
-      const events = await db().listEvents(city, since);
+      // Unique visitors this month need the month's page views even when the range starts later (Nov 28 2026).
+      const monthStart = new Date(Date.now() - 32 * 864e5).toISOString(); // safely before the 1st, Central time
+      const fetched = await db().listEvents(city, since < monthStart ? since : monthStart);
+      const events = fetched.filter(e => e.created_at >= since);
+      const monthViews = fetched.filter(e => e.event === 'page_view');
       // Recent visits (owner request, Nov 21 2026): the 50 newest visits with any activity here, each with
       // every event it had on any site (a visit can start on makeitstretch.org and move to a partner city).
       const newest = [...new Set([...events].reverse().map(e => e.session_id))].slice(0, 50);
@@ -279,7 +283,7 @@ export function mountDirectory(app, { getDb, priceStatus = () => null, adminKey 
       for (const v of visits) v.city = (v.zip && cityNames[v.zip]) || v.area || null;
       const recipeNames = Object.fromEntries(allRecipes().map(r => [r.id, r.title]));
       const foodNames = Object.fromEntries(FOOD_DB.map(f => [f.id, f.name.replace(/\s*\(.*\)\s*$/, '')]));
-      const summary = summarize(events, rolesOf(CITIES[city].resources), { recipes: recipeNames, foods: foodNames }, storeMix);
+      const summary = summarize(events, rolesOf(CITIES[city].resources), { recipes: recipeNames, foods: foodNames }, storeMix, { monthViews });
       summary.help = await nameHelp(city, summary.help);
       return { available: true, days, recent_visits: visits, ...summary, store_mix_as_of: storeMixAsOf() };
     }

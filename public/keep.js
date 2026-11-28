@@ -124,6 +124,23 @@ export function classifyOpen({ hash, seen, viaShare = false, now = Date.now() })
   }
   return { source: viaShare ? 'shared' : 'link' };
 }
+/**
+ * Unique visitors (owner request, Nov 28 2026: "I need to be able to discern unique visits").
+ * This browser keeps one note, the date of its last visit ({ d: 'YYYY-MM-DD' }, the visitor's own calendar
+ * day). No id: the note never leaves the phone. Each page load reports only what kind of load it is:
+ *   new        first visit this month on this browser (also the first today)
+ *   returning  first visit today, but this browser already visited earlier this month
+ *   repeat     this browser already visited today (a reload or a second visit)
+ * So unique visitors on a day = new + returning, and in a month = the month's "new" loads.
+ */
+export const localDay = (now = new Date()) =>
+  `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+export function visitKind(seen, now = new Date()) {
+  const day = localDay(now);
+  const last = seen && typeof seen.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(seen.d) ? seen.d : null;
+  if (last === day) return { kind: 'repeat', next: { d: day } };
+  return { kind: last && last.slice(0, 7) === day.slice(0, 7) ? 'returning' : 'new', next: { d: day } };
+}
 /** Whole days between a saved plan's date and now (never negative). */
 export const daysSince = (at, now = Date.now()) => Math.max(0, Math.floor((now - (Number(at) || now)) / 864e5));
 export const boxHash = packed => '#b=' + encodeState(packed);

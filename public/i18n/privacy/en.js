@@ -2,7 +2,7 @@
 // Must stay consistent with what the code records (server/events.js).
 export default {
   title: 'Privacy policy',
-  updated: 'Effective November 22, 2026',
+  updated: 'Effective November 28, 2026',
   intro: 'Make It Stretch is a free tool that helps people plan groceries on a budget and find free food nearby. No account is required. This policy describes the information we collect, how we use it, and the choices available to you.',
   sections: [
     { h: 'Who we are', p: ['Make It Stretch is operated by Margin Ventures LLC (“we,” “us”). It is an independent service, not an official City of Austin service.'] },
@@ -13,7 +13,7 @@ export default {
       'As with most websites, our servers receive technical information, such as your IP address, when you connect. We use it only to operate the service and protect it from abuse, and we do not store it with usage information.',
       'If you sign up to stay connected or send us a message, we keep the email address and message you give us, only to reply to you or send you updates. You can ask us to remove them at any time.',
     ] },
-    { h: 'Information stored on your device', p: ['Some information stays on your device and is not sent to us, including plans you choose to save and your language preference. You can delete saved plans at any time from the start screen.'] },
+    { h: 'Information stored on your device', p: ['Some information stays on your device and is not sent to us, including plans you choose to save, your language preference and the date of your last visit. We use that date only to tell whether a visit is your first today or this month, so we can count how many people use the tool without knowing who anyone is; the date itself is not sent to us. You can delete saved plans at any time from the start screen.'] },
     { h: 'How we use information', list: [
       'To provide, maintain and improve the tool.',
       'To understand food needs in the community and share aggregated statistics with the City of Austin and food assistance partners.',

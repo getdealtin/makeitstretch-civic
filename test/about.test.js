@@ -72,10 +72,11 @@ test('admin: messages are listed and can be deleted; never without signing in', 
 test('privacy policy: email sign-ups and optional recipe sharing, in all four languages', async () => {
   const en = JSON.stringify((await import('../public/i18n/privacy/en.js')).default);
   assert.match(en, /stay connected/);
+  assert.match(en, /the date of your last visit/); // unique visitors (Nov 28 2026)
   assert.match(en, /Sharing a recipe is optional\. If you add a name, it’s shown with your recipe\./);
   for (const code of LANGS) {
     const P = (await import(`../public/i18n/privacy/${code}.js`)).default;
     assert.equal(P.sections[4].p.length, 2, `${code}: recipe line in "Your choices"`);
-    assert.match(P.updated, /22/, `${code}: new effective date`);
+    assert.match(P.updated, /28/, `${code}: new effective date (Nov 28 2026: the last-visit date kept on the phone)`);
   }
 });

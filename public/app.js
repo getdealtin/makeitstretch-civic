@@ -13,7 +13,7 @@ import {
 } from '/engine/index.js';
 import {
   packPlan, packBox, planHash, boxHash, readHash, planText, boxText, smsHref, mailHref, store,
-  savedList, addSaved, updateSaved, removeSaved, findSaved, classifyOpen, daysSince,
+  savedList, addSaved, updateSaved, removeSaved, findSaved, classifyOpen, daysSince, visitKind,
 } from './keep.js';
 
 // ── Language ────────────────────────────────────────────────────
@@ -95,6 +95,15 @@ const VIA_SHARE = (() => {
     history.replaceState(history.state, '', u.pathname + u.search + u.hash);
     return on;
   } catch { return false; }
+})();
+// Unique visitors (Nov 28 2026): this browser's note of the day it last visited (keep.js visitKind). Only the
+// kind of load (new / returning / repeat) is sent; 'unknown' when the browser blocks saved notes.
+const VISIT = (() => {
+  try {
+    const { kind, next } = visitKind(JSON.parse(localStorage.getItem('mis:visit') || 'null'));
+    localStorage.setItem('mis:visit', JSON.stringify(next));
+    return kind;
+  } catch { return 'unknown'; }
 })();
 // This tab's note of the plan it last showed (sessionStorage: this tab only, gone when the tab closes).
 const TAB_SEEN = 'mis:tab-seen';
@@ -220,7 +229,7 @@ async function useCityForZip(zip) {
   qs = cityQs(want === homeCity.id ? null : want);
   showCity();
   // Counts the visit in the partner city's report, tagged as coming from the main site.
-  if (want !== homeCity.id) track('page_view', { src: 'main' });
+  if (want !== homeCity.id) track('page_view', { src: 'main', uv: VISIT });
   return true;
 }
 /** A ZIP code typed later put this plan or box in a partner city: move what was counted for it there too. */
@@ -359,7 +368,7 @@ async function boot() {
   if (qs) document.querySelector('link[href="/theme.css"]').href = '/theme.css' + qs;
 
   getRecipes(); getPrices(null); // warm up in the background
-  track('page_view', { ...(SRC && (city.sources || []).includes(SRC) ? { src: SRC } : {}), ...(REF ? { ref: REF } : {}) });
+  track('page_view', { ...(SRC && (city.sources || []).includes(SRC) ? { src: SRC } : {}), ...(REF ? { ref: REF } : {}), uv: VISIT });
   // What this load is: a reload, someone coming back, a shared link, or another link (keep.js classifyOpen).
   const opened = readHash(location.hash) ? classifyOpen({ hash: location.hash, seen: readSeen(), viaShare: VIA_SHARE }) : null;
   if (!opened || !openFromHash(location.hash, null, opened.source, opened.days ?? null)) (PACKET ? renderPacket() : renderIntro());
