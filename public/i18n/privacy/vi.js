@@ -1,7 +1,7 @@
 // Chính sách quyền riêng tư. DRAFT translation, pending native-speaker review.
 export default {
   title: 'Chính sách quyền riêng tư',
-  updated: 'Có hiệu lực từ ngày 28 tháng 11 năm 2026',
+  updated: 'Có hiệu lực từ ngày 22 tháng 11 năm 2026',
   intro: 'Make It Stretch là công cụ miễn phí giúp mọi người lên kế hoạch đi chợ với ngân sách hạn chế và tìm thực phẩm miễn phí gần nhà. Không cần tài khoản. Chính sách này mô tả thông tin chúng tôi thu thập, cách chúng tôi sử dụng, và các lựa chọn của bạn.',
   sections: [
     { h: 'Chúng tôi là ai', p: ['Make It Stretch do Margin Ventures LLC (“chúng tôi”) vận hành. Đây là dịch vụ độc lập, không phải dịch vụ chính thức của Thành phố Austin.'] },
@@ -12,7 +12,7 @@ export default {
       'Giống hầu hết các trang web, máy chủ của chúng tôi nhận thông tin kỹ thuật, như địa chỉ IP, khi bạn kết nối. Chúng tôi chỉ dùng thông tin này để vận hành dịch vụ và bảo vệ khỏi lạm dụng, và không lưu cùng với thông tin sử dụng.',
       'Nếu bạn đăng ký giữ liên lạc hoặc gửi lời nhắn cho chúng tôi, chúng tôi giữ địa chỉ email và lời nhắn bạn cung cấp, chỉ để trả lời bạn hoặc gửi tin mới. Bạn có thể yêu cầu chúng tôi xóa bất cứ lúc nào.',
     ] },
-    { h: 'Thông tin lưu trên thiết bị của bạn', p: ['Một số thông tin ở lại trên thiết bị của bạn và không gửi cho chúng tôi, như các kế hoạch bạn chọn lưu, ngôn ngữ bạn chọn và ngày bạn ghé thăm lần cuối. Chúng tôi chỉ dùng ngày đó để biết đây có phải lần ghé đầu tiên trong ngày hoặc trong tháng hay không, nhờ đó đếm được bao nhiêu người dùng công cụ mà không biết ai là ai; bản thân ngày đó không được gửi cho chúng tôi. Bạn có thể xóa kế hoạch đã lưu bất cứ lúc nào từ màn hình bắt đầu.'] },
+    { h: 'Thông tin lưu trên thiết bị của bạn', p: ['Một số thông tin ở lại trên thiết bị của bạn và không gửi cho chúng tôi, như các kế hoạch bạn chọn lưu và ngôn ngữ bạn chọn. Bạn có thể xóa kế hoạch đã lưu bất cứ lúc nào từ màn hình bắt đầu.'] },
     { h: 'Cách chúng tôi sử dụng thông tin', list: [
       'Để cung cấp, duy trì và cải thiện công cụ.',
       'Để hiểu nhu cầu thực phẩm trong cộng đồng và chia sẻ số liệu thống kê tổng hợp với Thành phố Austin và các đối tác hỗ trợ thực phẩm.',

@@ -1,7 +1,7 @@
 // Política de privacidad. DRAFT translation, pending native-speaker review.
 export default {
   title: 'Política de privacidad',
-  updated: 'Vigente desde el 28 de noviembre de 2026',
+  updated: 'Vigente desde el 22 de noviembre de 2026',
   intro: 'Make It Stretch es una herramienta gratuita que ayuda a planear las compras de comida con un presupuesto limitado y a encontrar comida gratis cerca. No se necesita una cuenta. Esta política describe la información que recopilamos, cómo la usamos y las opciones que usted tiene.',
   sections: [
     { h: 'Quiénes somos', p: ['Make It Stretch es operada por Margin Ventures LLC (“nosotros”). Es un servicio independiente, no un servicio oficial de la Ciudad de Austin.'] },
@@ -12,7 +12,7 @@ export default {
       'Como en la mayoría de los sitios web, nuestros servidores reciben información técnica, como su dirección IP, cuando se conecta. Solo la usamos para operar el servicio y protegerlo contra abusos, y no la guardamos junto con la información de uso.',
       'Si se inscribe para mantenerse en contacto o nos envía un mensaje, guardamos el correo electrónico y el mensaje que nos da, solo para responderle o enviarle novedades. Puede pedirnos que los borremos en cualquier momento.',
     ] },
-    { h: 'Información guardada en su aparato', p: ['Cierta información se queda en su aparato y no se nos envía, como los planes que decide guardar, su preferencia de idioma y la fecha de su última visita. Usamos esa fecha solo para saber si una visita es la primera del día o del mes, y así contar cuántas personas usan la herramienta sin saber quién es nadie; la fecha no se nos envía. Puede borrar los planes guardados en cualquier momento desde la pantalla de inicio.'] },
+    { h: 'Información guardada en su aparato', p: ['Cierta información se queda en su aparato y no se nos envía, como los planes que decide guardar y su preferencia de idioma. Puede borrar los planes guardados en cualquier momento desde la pantalla de inicio.'] },
     { h: 'Cómo usamos la información', list: [
       'Para ofrecer, mantener y mejorar la herramienta.',
       'Para entender las necesidades de comida de la comunidad y compartir estadísticas agregadas con la Ciudad de Austin y organizaciones de ayuda alimentaria.',
