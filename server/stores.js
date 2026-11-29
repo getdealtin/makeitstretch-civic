@@ -63,6 +63,21 @@ export function cityData(city) {
   return cache.get(city.id);
 }
 
+/**
+ * Stores still on USDA's list that have closed, hidden from the day they close (Austin time). Add one only from
+ * a verified source. Owner decision, Nov 29 2026: Sustainable Food Center merges its downtown market into the
+ * Sunset Valley one (Toney Burger Center, 3200 Jones Rd) as of Dec 5, 2026, per sustainablefoodcenter.org/farmers-market
+ * (checked Nov 29, 2026).
+ */
+export const CLOSED = [
+  { id: 1078284, name: "SFC Farmers' Market Downtown", from: '2026-12-05' },
+];
+const AUSTIN_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' });
+export const closedIds = (now = Date.now()) => {
+  const today = AUSTIN_DAY.format(new Date(now));
+  return new Set(CLOSED.filter(c => today >= c.from).map(c => c.id));
+};
+
 /** Great-circle distance in miles between two [lat, lon] points. */
 const rad = d => (d * Math.PI) / 180;
 export function miles(p, q) {
@@ -79,14 +94,16 @@ export function miles(p, q) {
  * Returns null when the city has no store list or the ZIP code is unknown.
  */
 const nearCache = new Map();
-export function storesNear(city, zip, { grocery = 5, markets = 3, maxMiles = 10, farMiles = 30, farShown = 3 } = {}) {
+export function storesNear(city, zip, { grocery = 5, markets = 3, maxMiles = 10, farMiles = 30, farShown = 3, now = Date.now() } = {}) {
   const { stores, storesAsOf, grid } = cityData(city);
   const c = ZIP_CENTERS[zip];
   if (!stores || !c) return null;
-  const key = `${city.id}:${zip}`;
+  const closed = closedIds(now);
+  const key = `${city.id}:${zip}:${[...closed].join(',')}`; // a closing day changes the answer
   if (nearCache.has(key)) return nearCache.get(key);
   const notes = city.store_notes || {};
   const near = limit => within(grid, c, limit)
+    .filter(s => !closed.has(s.id))
     .map(s => ({ ...s, miles: +miles(c, [s.lat, s.lon]).toFixed(1) }))
     .filter(s => s.miles <= limit)
     .sort((a, b) => a.miles - b.miles || a.id - b.id);

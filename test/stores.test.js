@@ -81,3 +81,18 @@ test('USDA food access: the grant figure (33 tracts) is the 2015 edition; editio
   assert.match(FOOD_ACCESS.editions['2025'].counts_distance_to, /convenience/);
   for (const y of ['2015', '2019']) assert.equal(FOOD_ACCESS.editions[y].counts_distance_to, 'supermarkets');
 });
+
+// Owner decision, Nov 29 2026: SFC's downtown market closes into Sunset Valley on Dec 5, 2026 (SFC's site).
+test('a closed store disappears from Where to shop on its closing day, Austin time, on every site', async () => {
+  const { storesNear: near, closedIds } = await import('../server/stores.js');
+  const { CITIES: C } = await import('../cities/index.js');
+  const names = (city, now) => near(city, '78701', { now }).markets.map(m => m.name);
+  const before = Date.parse('2026-12-05T05:59:00Z'); // 11:59 pm Dec 4 in Austin
+  const after = Date.parse('2026-12-05T06:00:00Z');  // midnight Dec 5 in Austin
+  for (const city of [C.austin, C.national]) {
+    assert.ok(names(city, before).includes("SFC Farmers' Market Downtown"), city.id);
+    assert.ok(!names(city, after).includes("SFC Farmers' Market Downtown"), city.id);
+    assert.ok(names(city, after).includes("SFC Farmers' Market Sunset Valley"), city.id);
+  }
+  assert.equal(closedIds(before).size, 0);
+});

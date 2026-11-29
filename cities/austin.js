@@ -103,7 +103,8 @@ export default {
   focus_zips: ['78702', '78721', '78723', '78724', '78741', '78744', '78725', '78617', '78719', '78752', '78753', '78758'],
   // Verified notes for stores on USDA's SNAP list, keyed by USDA's store name. Source:
   // sustainablefoodcenter.org/farmers-markets-support/sfc-farmers-markets (checked Nov 6, 2026):
-  // SFC markets accept SNAP and WIC, double them up to $30 a week (Double Up Food Bucks Texas),
+  // SFC markets accept SNAP and WIC, double them up to $30 (Double Up Food Bucks Texas; SFC's pages say both
+  // "per day" and "weekly", so the chip names no period: owner decision, Nov 29 2026),
   // and run Saturdays 9 AM–1 PM. Add a note only from a verified source.
   store_notes_checked: '2026-11-06',
   wic_finder_url: 'https://find.texaswic.org/', // official Texas WIC store finder (checked Nov 6, 2026)

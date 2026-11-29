@@ -11,7 +11,8 @@ export default {
   // Start screen: two doors
   intro_title: "Make your grocery money *stretch*.",
   intro_body: "We’re here to help your grocery money go further. Food costs more than ever, so we do the math, find the savings, and give you the tools to feed yourself and your family.",
-  home_count: "{n} households have planned groceries here.",
+  home_count: "Over {plans} grocery plans and {meals} food-box meals made here.",
+  home_count_plans: "Over {plans} grocery plans made here.",
   seo_title: "{name}: Free meal plan for the grocery money you have",
   hero_eyebrow: "Free · No sign-up · About a minute",
   tag_list: "Shopping list",
@@ -141,7 +142,7 @@ export default {
   shop_far: "USDA’s list has no grocery store within {mi} miles of the center of ZIP code {zip}. These are the closest we found.",
   chip_snap: "Takes SNAP",
   chip_wic: "Takes WIC",
-  chip_double_up30: "Doubles SNAP & WIC up to $30 a week",
+  chip_double_up30: "Doubles SNAP & WIC up to $30",
   chip_member: "Membership store",
   hours_sat_9_1: "Saturdays 9 AM–1 PM",
   about_mi: "about {mi} mi",

@@ -918,14 +918,15 @@ function snapAlone(zip) {
   return esc(msg).replace(/\[([^\]]+)\]/, '<strong>$1</strong>'); // [bracketed] part is highlighted
 }
 
-// ── Home count line: "1,100+ households have planned groceries here." (server/api/count; hidden when null) ──
+// ── Home count line: "Over 1,900 grocery plans and 1,000 food-box meals made here." (/api/count; hidden when null) ──
 let homeCount;
 async function loadHomeCount() {
-  try { homeCount ??= (await (await fetch('/api/count' + (qs || ''))).json()).households; } catch { homeCount = null; }
+  try { homeCount ??= await (await fetch('/api/count' + (qs || ''))).json(); } catch { homeCount = null; }
   const el = app.querySelector('#home-count');
-  if (!el || !homeCount) return;
-  const n = homeCount.toLocaleString(lang) + '+';
-  el.innerHTML = esc(t('home_count', { n: '\u0001' })).replace('\u0001', `<strong>${esc(n)}</strong>`);
+  if (!el || !homeCount?.plans) return;
+  const num = n => `<strong>${esc(n.toLocaleString(lang))}</strong>`;
+  el.innerHTML = esc(t(homeCount.box_meals ? 'home_count' : 'home_count_plans', { plans: '\u0001', meals: '\u0002' }))
+    .replace('\u0001', num(homeCount.plans)).replace('\u0002', homeCount.box_meals ? num(homeCount.box_meals) : '');
   el.hidden = false;
 }
 

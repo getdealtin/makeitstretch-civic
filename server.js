@@ -242,7 +242,8 @@ app.post('/api/plan', async (req, res) => {
 app.get('/api/health', (req, res) => res.json({ status: 'ok', city: req.city.id, one_site: ONE_SITE, recipes: allRecipes().length, bls: !!BLS_KEY, db: db.kind, admin: !!process.env.ADMIN_KEY }));
 app.get('/api/ping', (req, res) => res.json({ ok: true, ts: new Date().toISOString() }));
 
-// The home page's count line (owner decision, Nov 22 2026): "1,100+ households have planned groceries here."
+// The home page's count line (owner decision, Nov 29 2026, replacing Nov 22's "households" line):
+// "Over 1,900 grocery plans and 1,000 food-box meals made here."
 // Visits that made a plan, rounded DOWN to two significant figures so it is always true, worked out at most
 // once a day. makeitstretch.org counts every site; a partner city counts its own and shows it only from 500
 // (a small number undercuts trust). Anything else, including a database error, sends null and the line hides.
@@ -265,12 +266,15 @@ app.get('/api/count', async (req, res) => {
   let hit = counts.get(key);
   if (!hit || Date.now() - hit.at > COUNT_TTL) {
     try {
-      const n = await db.countPlanVisits(key === 'national' ? null : key);
-      hit = { at: Date.now(), households: n >= COUNT_MIN ? roundDown(n) : null };
-    } catch (e) { console.error('count:', e.message); hit = { at: Date.now() - COUNT_TTL + 10 * 60e3, households: null }; } // retry in 10 minutes
+      // Owner decision, Nov 29 2026: "Over {plans} grocery plans and {meals} food-box meals made here." Counts
+      // what was made (plans, and the meals each food box makes), not people: page loads aren't households.
+      const { plans, boxMeals } = await db.countMade(key === 'national' ? null : key);
+      const shown = n => (n >= COUNT_MIN ? roundDown(n) : null);
+      hit = { at: Date.now(), plans: shown(plans), box_meals: shown(boxMeals) };
+    } catch (e) { console.error('count:', e.message); hit = { at: Date.now() - COUNT_TTL + 10 * 60e3, plans: null, box_meals: null }; } // retry in 10 minutes
     counts.set(key, hit);
   }
-  res.set('Cache-Control', 'public, max-age=3600').json({ households: hit.households });
+  res.set('Cache-Control', 'public, max-age=3600').json({ plans: hit.plans, box_meals: hit.box_meals });
 });
 
 // ── Food directory + admin (server/directory.js) ────────────────
