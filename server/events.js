@@ -52,7 +52,9 @@ const foodWords = v => (Array.isArray(v) ? [...new Set(v.map(cleanFoodWord).filt
 export const SCHEMA = {
   // source tag (checked against the city's list in the route); referring site's name; uv = kind of load for
   // unique visitors (public/keep.js visitKind, Nov 28 2026)
-  page_view: { src: slug, ref: site, uv: oneOf(['new', 'returning', 'repeat', 'unknown']) },
+  // v = the site's code version, bot = the browser says a program runs it (Nov 30 2026)
+  page_view: { src: slug, ref: site, uv: oneOf(['new', 'returning', 'repeat', 'unknown']),
+    v: v => (/^[a-z0-9]{1,12}$/.test(String(v ?? '')) ? String(v) : undefined), bot: v => (v === true ? true : undefined) },
   step_completed: { step: oneOf(['budget', 'days', 'people', 'zip', 'prefs']) },
   plan_built: {
     budget: num(1, 9999), days: int(1, 31), people: int(1, 20), zip,
@@ -120,8 +122,12 @@ export const centralDay = t => CENTRAL.format(new Date(t));
  * time. A browser counts once a day (new + returning) and once a month (new). monthViews = this month's
  * page views, which may reach back before the admin's date range.
  */
-export function uniqueVisitors(views, monthViews = views, now = Date.now()) {
+export function uniqueVisitors(allViews, allMonthViews = allViews, now = Date.now()) {
   const today = centralDay(now), month = today.slice(0, 7);
+  // Automated loads (the browser says a program runs it) are never visitors (Nov 30 2026).
+  const views = allViews.filter(e => !e.data.bot), monthViews = allMonthViews.filter(e => !e.data.bot);
+  // Old code: loads without the version tag, counted from the first load that had one.
+  const firstTagged = allViews.find(e => e.data.v)?.created_at;
   const isUnique = e => e.data.uv === 'new' || e.data.uv === 'returning';
   const tracked = views.filter(e => e.data.uv);
   const days = {};
@@ -132,7 +138,10 @@ export function uniqueVisitors(views, monthViews = views, now = Date.now()) {
   const t = days[today] || { loads: 0, unique: 0, new: 0 };
   return {
     since: tracked.length ? centralDay(tracked[0].created_at) : null,
-    page_loads: views.length,
+    page_loads: allViews.length,
+    automated: allViews.length - views.length,
+    old_code: firstTagged ? views.filter(e => !e.data.v && e.created_at >= firstTagged).length : null,
+    versions_since: firstTagged ? centralDay(firstTagged) : null,
     today: { day: today, loads: t.loads, unique: t.unique, new: t.new, returning: t.unique - t.new },
     month: { month, unique: monthViews.filter(e => e.data.uv === 'new' && centralDay(e.created_at).startsWith(month)).length },
     unknown: views.filter(e => e.data.uv === 'unknown').length,

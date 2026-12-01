@@ -105,6 +105,10 @@ const VISIT = (() => {
     return kind;
   } catch { return 'unknown'; }
 })();
+// Sent with each page view (Nov 30 2026): the kind of load, the site's code version (from /api/config), and
+// whether the browser says it's run by a program (navigator.webdriver), so automated loads aren't counted
+// as visitors. None of it identifies anyone.
+const LOAD_INFO = () => ({ uv: VISIT, ...(city?.build ? { v: city.build } : {}), ...(navigator.webdriver === true ? { bot: true } : {}) });
 // This tab's note of the plan it last showed (sessionStorage: this tab only, gone when the tab closes).
 const TAB_SEEN = 'mis:tab-seen';
 const readSeen = () => { try { return JSON.parse(sessionStorage.getItem(TAB_SEEN) || 'null'); } catch { return null; } };
@@ -229,7 +233,7 @@ async function useCityForZip(zip) {
   qs = cityQs(want === homeCity.id ? null : want);
   showCity();
   // Counts the visit in the partner city's report, tagged as coming from the main site.
-  if (want !== homeCity.id) track('page_view', { src: 'main', uv: VISIT });
+  if (want !== homeCity.id) track('page_view', { src: 'main', ...LOAD_INFO() });
   return true;
 }
 /** A ZIP code typed later put this plan or box in a partner city: move what was counted for it there too. */
@@ -368,7 +372,7 @@ async function boot() {
   if (qs) document.querySelector('link[href="/theme.css"]').href = '/theme.css' + qs;
 
   getRecipes(); getPrices(null); // warm up in the background
-  track('page_view', { ...(SRC && (city.sources || []).includes(SRC) ? { src: SRC } : {}), ...(REF ? { ref: REF } : {}), uv: VISIT });
+  track('page_view', { ...(SRC && (city.sources || []).includes(SRC) ? { src: SRC } : {}), ...(REF ? { ref: REF } : {}), ...LOAD_INFO() });
   // What this load is: a reload, someone coming back, a shared link, or another link (keep.js classifyOpen).
   const opened = readHash(location.hash) ? classifyOpen({ hash: location.hash, seen: readSeen(), viaShare: VIA_SHARE }) : null;
   if (!opened || !openFromHash(location.hash, null, opened.source, opened.days ?? null)) (PACKET ? renderPacket() : renderIntro());

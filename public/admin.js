@@ -433,6 +433,7 @@ function activityHtml(a) {
     <p class="empty">${a?.error ? 'Couldn’t load activity. Check the database connection.' : 'No activity yet.'}</p></section>`;
   if (!a.events) return `<section class="a-section" id="activity" aria-labelledby="h-act">${head}<p class="empty">No activity in this range yet.</p></section>`;
   const steps = a.steps.map(([s, n]) => [s, `${n} (${pct(n, a.visits)} of page loads)`]);
+  const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
   // Unique visitors (Nov 28 2026): counted per browser from a "last visit" date kept on the phone.
   const v = a.visitors || { today: {}, month: {}, per_day: [] };
   const monthName = v.month.month ? new Date(v.month.month + '-15T12:00:00Z').toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' }) : 'this month';
@@ -455,7 +456,7 @@ function activityHtml(a) {
     </div>
     <div class="act-grid">
       <div><h3>Visitors per day</h3>
-        <p class="a-hint">${sinceText ? `Unique visitors counted since ${sinceText}: each phone or browser once a day, however often it reloads. Opening the site in an app (like Threads) and later in Safari counts twice. iPhones forget the note after about a week away, so returning visitors can show as new.` : 'Unique visitors start counting with the next visit.'}${v.since && v.today.unique ? ` Today: ${v.today.unique} unique visitors, ${a.plans_today} plans or boxes (${pct(a.plans_today, v.today.unique)}).` : ''}</p>
+        <p class="a-hint">${sinceText ? `Unique visitors counted since ${sinceText}: each phone or browser once a day, however often it reloads. Opening the site in an app (like Threads) and later in Safari counts twice. iPhones forget the note after about a week away, so returning visitors can show as new.` : 'Unique visitors start counting with the next visit.'}${v.since && v.today.unique ? ` Today: ${plural(v.today.unique, 'unique visitor')}, ${plural(a.plans_today, 'plan or box', 'plans or boxes')} (${pct(a.plans_today, v.today.unique)}).` : ''}${v.automated ? ` ${plural(v.automated, 'automated page load')} (run by a program, not a person) left out of visitors.` : ''}${v.old_code != null ? ` ${plural(v.old_code, 'page load')} from an old saved copy of the site.` : ''}</p>
         ${table(perDay, ['Day (Central)', 'Page loads', 'Unique visitors', 'New this month'])}</div>
       <div><h3>Where people stop</h3>${table(steps, ['Question finished', 'Visits'], k => PRETTY.step[k] || k)}</div>
       <div><h3>Budget pressure</h3>${table([

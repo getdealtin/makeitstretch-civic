@@ -76,7 +76,10 @@ app.get('/theme.css', (req, res) => {
   );
 });
 
-app.get('/api/config', (req, res) => res.json(publicConfig(req.city, { oneSite: ONE_SITE })));
+// Which copy of the site's code is running (Render sets RENDER_GIT_COMMIT on each deploy; 'dev' elsewhere).
+// Page views report it, so loads from an old saved copy of the page can be told apart (Nov 30 2026).
+export const BUILD = String(process.env.RENDER_GIT_COMMIT || 'dev').slice(0, 7).toLowerCase();
+app.get('/api/config', (req, res) => res.json({ ...publicConfig(req.city, { oneSite: ONE_SITE }), build: BUILD }));
 
 // ── Install on a phone (owner request, Nov 11 2026) ─────────────
 // Each city site can be added to a phone's home screen: this web app manifest names it and points

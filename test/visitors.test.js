@@ -60,3 +60,23 @@ test('unique visitors this month include page views from before the admin date r
   const lastMonth = { event: 'page_view', created_at: '2026-10-30T15:00:00Z', data: { uv: 'new' } };
   assert.equal(uniqueVisitors([recent], [lastMonth, early, recent], now).month.unique, 2);
 });
+
+test('automated loads are never visitors; loads without a version tag show as old code (Nov 30 2026)', () => {
+  const now = Date.parse('2026-11-30T20:00:00Z');
+  const v = (iso, data) => ({ event: 'page_view', created_at: iso, data });
+  const views = [
+    v('2026-11-30T14:00:00Z', { uv: 'new' }),                         // before versions were sent: not "old"
+    v('2026-11-30T15:00:00Z', { uv: 'new', v: 'abc1234' }),
+    v('2026-11-30T15:05:00Z', { uv: 'new', v: 'abc1234', bot: true }), // a program
+    v('2026-11-30T16:00:00Z', {}),                                     // old saved copy
+    v('2026-11-30T17:00:00Z', { uv: 'returning', v: 'abc1234' }),
+  ];
+  const u = uniqueVisitors(views, views, now);
+  assert.equal(u.page_loads, 5);
+  assert.equal(u.automated, 1);
+  assert.equal(u.old_code, 1);
+  assert.equal(u.today.unique, 3);
+  assert.equal(u.month.unique, 2);
+  assert.equal(cleanEvent({ event: 'page_view', session_id: 'abc123def456', data: { v: 'ABC 123<', bot: 'yes' } }).data.v, undefined);
+  assert.equal(cleanEvent({ event: 'page_view', session_id: 'abc123def456', data: { v: '9f3c2a1', bot: true } }).data.bot, true);
+});
