@@ -252,6 +252,9 @@ app.get('/api/ping', (req, res) => res.json({ ok: true, ts: new Date().toISOStri
 // (a small number undercuts trust). Anything else, including a database error, sends null and the line hides.
 const COUNT_MIN = 500, COUNT_TTL = 24 * 60 * 60e3;
 const counts = new Map();
+const BOX_MIN = 50;
+/** Food boxes for the count line: tens below 100 (88 → 80, shown "80+"), else two significant figures. */
+export const roundDownBoxes = n => (n < 100 ? Math.floor(n / 10) * 10 : roundDown(n));
 export const roundDown = n => { if (n < 100) return n; const p = 10 ** (Math.floor(Math.log10(n)) - 1); return Math.floor(n / p) * p; };
 // The SNAP box's "You're not alone" line (owner decision, Nov 22 2026): households that use SNAP in the
 // person's ZIP code (Census ACS, scripts/build-snap-share.py), or in the U.S. when the ZIP isn't in the file.
@@ -269,15 +272,15 @@ app.get('/api/count', async (req, res) => {
   let hit = counts.get(key);
   if (!hit || Date.now() - hit.at > COUNT_TTL) {
     try {
-      // Owner decision, Nov 29 2026: "Over {plans} grocery plans and {meals} food-box meals made here." Counts
-      // what was made (plans, and the meals each food box makes), not people: page loads aren't households.
-      const { plans, boxMeals } = await db.countMade(key === 'national' ? null : key);
-      const shown = n => (n >= COUNT_MIN ? roundDown(n) : null);
-      hit = { at: Date.now(), plans: shown(plans), box_meals: shown(boxMeals) };
-    } catch (e) { console.error('count:', e.message); hit = { at: Date.now() - COUNT_TTL + 10 * 60e3, plans: null, box_meals: null }; } // retry in 10 minutes
+      // Owner decision, Dec 2 2026: "Over {plans} grocery plans and {boxes} food boxes turned into meal ideas."
+      // Counts what was made, not people. Food boxes, not "meals": each box shows its top 12 recipe matches
+      // (engine/box.js), so boxes x 12 would overstate it. Boxes show from 50, rounded down to tens ("80+").
+      const { plans, boxes } = await db.countMade(key === 'national' ? null : key);
+      hit = { at: Date.now(), plans: plans >= COUNT_MIN ? roundDown(plans) : null, boxes: boxes >= BOX_MIN ? roundDownBoxes(boxes) : null };
+    } catch (e) { console.error('count:', e.message); hit = { at: Date.now() - COUNT_TTL + 10 * 60e3, plans: null, boxes: null }; } // retry in 10 minutes
     counts.set(key, hit);
   }
-  res.set('Cache-Control', 'public, max-age=3600').json({ plans: hit.plans, box_meals: hit.box_meals });
+  res.set('Cache-Control', 'public, max-age=3600').json({ plans: hit.plans, boxes: hit.boxes });
 });
 
 // ── Food directory + admin (server/directory.js) ────────────────

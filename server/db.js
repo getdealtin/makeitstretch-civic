@@ -60,10 +60,7 @@ export function memoryDb() {
     /** Visits that made a plan (every city when city is null): the home page's count line. */
     async countMade(city) {
       const mine = events.filter(e => !city || e.city_id === city);
-      return {
-        plans: mine.filter(e => e.event === 'plan_built').length,
-        boxMeals: mine.filter(e => e.event === 'box_built').reduce((n, e) => n + (Number.isInteger(e.data?.meals) ? e.data.meals : 0), 0),
-      };
+      return { plans: mine.filter(e => e.event === 'plan_built').length, boxes: mine.filter(e => e.event === 'box_built').length };
     },
     /** One site: move a visit's events since `since` from one city to another (see /api/event/move). */
     async moveSession(sessionId, from, to, since) { for (const e of events) if (e.session_id === sessionId && e.city_id === from && e.created_at >= since) e.city_id = to; },
@@ -126,23 +123,21 @@ export function supabaseDb({ url, key, fetchImpl = fetch }) {
       return out;
     },
     /**
-     * The home page's count line (every city when city is null; owner decision, Nov 29 2026): grocery plans made,
-     * and meals from food boxes (each box's "Your box makes N meals"). Pages through, 1,000 rows at a time.
+     * The home page's count line (every city when city is null): grocery plans made and food boxes turned into
+     * meal ideas (owner decision, Dec 2 2026). Pages through, 1,000 rows at a time.
      */
     countMade: async city => {
       const where = city ? `&city_id=eq.${enc(city)}` : '';
-      let plans = 0, boxMeals = 0;
-      for (let off = 0; off < 1000000; off += 1000) {
-        const page = await call(`events?select=id&event=eq.plan_built${where}&order=id.asc&limit=1000&offset=${off}`);
-        plans += page.length;
-        if (page.length < 1000) break;
-      }
-      for (let off = 0; off < 1000000; off += 1000) {
-        const page = await call(`events?select=meals:data->meals&event=eq.box_built${where}&order=id.asc&limit=1000&offset=${off}`);
-        for (const r of page) if (Number.isInteger(r.meals)) boxMeals += r.meals;
-        if (page.length < 1000) break;
-      }
-      return { plans, boxMeals };
+      const rows = async event => {
+        let n = 0;
+        for (let off = 0; off < 1000000; off += 1000) {
+          const page = await call(`events?select=id&event=eq.${event}${where}&order=id.asc&limit=1000&offset=${off}`);
+          n += page.length;
+          if (page.length < 1000) break;
+        }
+        return n;
+      };
+      return { plans: await rows('plan_built'), boxes: await rows('box_built') };
     },
     // Every event of these visits, in any city; ids are 12-character visit codes (checked when stored), 100 per request.
     listEventsForSessions: async ids => {

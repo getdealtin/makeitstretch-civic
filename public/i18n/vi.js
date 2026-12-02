@@ -8,7 +8,7 @@ export default {
   start_over: 'Làm lại từ đầu',
   intro_title: "Giúp tiền đi chợ của bạn *đủ dùng* lâu hơn.",
   intro_body: "Chúng tôi ở đây để giúp tiền đi chợ của bạn đi xa hơn. Thực phẩm ngày càng đắt, nên chúng tôi tính toán, tìm cách tiết kiệm và trao cho bạn công cụ để lo bữa ăn cho bản thân và gia đình.",
-  home_count: "Hơn {plans} kế hoạch đi chợ và {meals} bữa ăn từ thùng thực phẩm đã được lập tại đây.",
+  home_count: "Hơn {plans} kế hoạch đi chợ và {boxes} thùng thực phẩm đã được biến thành gợi ý món ăn tại đây.",
   home_count_plans: "Hơn {plans} kế hoạch đi chợ đã được lập tại đây.",
   seo_title: "{name}: Kế hoạch bữa ăn miễn phí với tiền đi chợ bạn có",
   hero_eyebrow: "Miễn phí · Không cần đăng ký · Khoảng một phút",

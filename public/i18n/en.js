@@ -11,7 +11,7 @@ export default {
   // Start screen: two doors
   intro_title: "Make your grocery money *stretch*.",
   intro_body: "We’re here to help your grocery money go further. Food costs more than ever, so we do the math, find the savings, and give you the tools to feed yourself and your family.",
-  home_count: "Over {plans} grocery plans and {meals} food-box meals made here.",
+  home_count: "Over {plans} grocery plans and {boxes} food boxes turned into meal ideas.",
   home_count_plans: "Over {plans} grocery plans made here.",
   seo_title: "{name}: Free meal plan for the grocery money you have",
   hero_eyebrow: "Free · No sign-up · About a minute",

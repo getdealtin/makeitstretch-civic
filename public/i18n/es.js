@@ -9,7 +9,7 @@ export default {
   start_over: 'Empezar de nuevo',
   intro_title: "Haga que su dinero para comida *rinda*.",
   intro_body: "Estamos aquí para ayudar a que su dinero para comida rinda más. La comida cuesta más que nunca, así que nosotros hacemos las cuentas, buscamos los ahorros y le damos las herramientas para alimentarse usted y su familia.",
-  home_count: "Aquí se han hecho más de {plans} planes de compras y {meals} comidas con cajas de comida.",
+  home_count: "Aquí se han hecho más de {plans} planes de compras y {boxes} cajas de comida convertidas en ideas de comidas.",
   home_count_plans: "Aquí se han hecho más de {plans} planes de compras.",
   seo_title: "{name}: plan de comidas gratis con su dinero para comida",
   hero_eyebrow: "Gratis · Sin registrarse · Como un minuto",

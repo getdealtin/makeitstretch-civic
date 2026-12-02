@@ -8,7 +8,7 @@ export default {
   start_over: '重新开始',
   intro_title: "让您的买菜钱*更耐用*。",
   intro_body: "我们在这里，帮您的买菜钱走得更远。现在食物越来越贵，我们替您算账、帮您省钱，并为您提供让自己和家人吃好饭的工具。",
-  home_count: "这里已制定超过 {plans} 份买菜计划和 {meals} 顿食物箱餐食。",
+  home_count: "这里已制定超过 {plans} 份买菜计划，并把 {boxes} 个食物箱变成了餐食建议。",
   home_count_plans: "这里已制定超过 {plans} 份买菜计划。",
   seo_title: "{name}：用您手头的买菜钱，免费制定餐食计划",
   hero_eyebrow: "免费 · 无需注册 · 大约一分钟",

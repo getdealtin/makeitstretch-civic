@@ -922,15 +922,16 @@ function snapAlone(zip) {
   return esc(msg).replace(/\[([^\]]+)\]/, '<strong>$1</strong>'); // [bracketed] part is highlighted
 }
 
-// ── Home count line: "Over 1,900 grocery plans and 1,000 food-box meals made here." (/api/count; hidden when null) ──
+// ── Home count line: "Over 1,900 grocery plans and 80+ food boxes turned into meal ideas." (/api/count; hidden when null) ──
 let homeCount;
 async function loadHomeCount() {
   try { homeCount ??= await (await fetch('/api/count' + (qs || ''))).json(); } catch { homeCount = null; }
   const el = app.querySelector('#home-count');
   if (!el || !homeCount?.plans) return;
   const num = n => `<strong>${esc(n.toLocaleString(lang))}</strong>`;
-  el.innerHTML = esc(t(homeCount.box_meals ? 'home_count' : 'home_count_plans', { plans: '\u0001', meals: '\u0002' }))
-    .replace('\u0001', num(homeCount.plans)).replace('\u0002', homeCount.box_meals ? num(homeCount.box_meals) : '');
+  // "Over 1,900 grocery plans and 80+ food boxes…": the box number is a floor, so it carries "+".
+  el.innerHTML = esc(t(homeCount.boxes ? 'home_count' : 'home_count_plans', { plans: '\u0001', boxes: '\u0002' }))
+    .replace('\u0001', num(homeCount.plans)).replace('\u0002', homeCount.boxes ? `<strong>${esc(homeCount.boxes.toLocaleString(lang))}+</strong>` : '');
   el.hidden = false;
 }
 
