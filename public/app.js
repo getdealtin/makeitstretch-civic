@@ -1005,6 +1005,7 @@ async function loadShop(zip, { quiet = false } = {}) {
 // Tapping a need shows where to get that help now: verified City/County sources, nonprofits from the
 // directory that offer it (nearest first), and 2-1-1. Taps are counted anonymously; nobody is contacted.
 const FOOD_OFFERS = ['groceries', 'produce', 'meals'];
+const NO_211_NEEDS = ['pets'];
 /** How many nearby food sites to show (the nearest first). */
 const NEARBY_SHOWN = 3;
 let siteCache = [];
@@ -1033,8 +1034,9 @@ function wireNeeds() {
     if (!open) { panel.hidden = true; return; }
     if (!counted.has(need)) { counted.add(need); track('need_tapped', { need }); }
     const sources = (city.resources || []).filter(r => (r.needs || []).includes(need));
-    // Every city's 2-1-1 listing (phone 211) ends the list: it can help with any need.
-    const two11 = (city.resources || []).find(r => r.phone === '211');
+    // Every city's 2-1-1 listing (phone 211) ends the list: it can help with any need, except those in
+    // NO_211_NEEDS (owner decision, Dec 7 2026: 211.org says nothing about pets). Same list in server/report.js.
+    const two11 = NO_211_NEEDS.includes(need) ? null : (city.resources || []).find(r => r.phone === '211');
     const orgs = siteCache.filter(p => (p.offers || []).includes(need)).slice(0, 4);
     panel.innerHTML = [...sources.map(helpCard), ...orgs.map(p => `<article class="help-card site-card">
         <span class="site-kind">${esc(t('kind_' + p.kind))}</span><h3>${esc(p.name)}</h3>

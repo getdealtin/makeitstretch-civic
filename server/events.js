@@ -83,7 +83,7 @@ export const SCHEMA = {
   // since the plan was saved ('saved') or last shown in that tab ('returned').
   plan_reopened: { source: oneOf(['saved', 'returned', 'shared', 'link', 'reload']), kind: oneOf(['plan', 'box']), days: int(0, 3650) },
   plan_outcome: { answer: oneOf(['yes', 'some', 'no']), kind: oneOf(['plan', 'box']) },
-  need_tapped: { need: oneOf(['rent', 'health', 'childcare', 'jobs', 'id']) },
+  need_tapped: { need: oneOf(['rent', 'health', 'childcare', 'jobs', 'id', 'pets']) },
   list_switched: { to: oneOf(['short', 'full']), short: int(0, 200), full: int(0, 200) },
 };
 

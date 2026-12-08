@@ -21,6 +21,7 @@ export const NEED_TERMS = {
   childcare: ['1280'],          // Care > Daytime Care > Childcare
   jobs:      ['1357', '1172'],  // Work > Help Find Work; Transit > Help Pay for Transit
   id:        ['1384'],          // Legal > Advocacy & Legal Aid > Identification Recovery (Nov 22 2026)
+  pets:      ['1276'],          // Care > Animal Welfare (Dec 7 2026)
 };
 export const KIND_TERMS = {
   pantry: ['1130'],             // Food > Food Pantry

@@ -158,6 +158,7 @@ export default {
   need_health: "Health care",
   need_rent: "Rent & utilities",
   need_id: "Replace an ID",
+  need_pets: "Pet food & care",
   needs_hint: "Tap one to see where to get help. We don’t ask for your name and won’t contact you.",
   needs_title: "Need help with anything else?",
   sec_help_orgs: 'For organizations',

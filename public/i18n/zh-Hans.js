@@ -143,6 +143,7 @@ export default {
   need_health: "医疗保健",
   need_rent: "房租和水电费",
   need_id: "补办证件",
+  need_pets: "宠物食品和照护",
   needs_hint: "点一下，看看去哪里获得帮助。我们不会问您的名字，也不会联系您。",
   needs_title: "还需要其他方面的帮助吗？",
   sec_help_orgs: '面向机构',

@@ -144,6 +144,7 @@ export default {
   need_health: "Atención médica",
   need_rent: "Renta y servicios",
   need_id: "Reponer una identificación",
+  need_pets: "Comida y cuidado para mascotas",
   needs_hint: "Toque una opción para ver dónde conseguir ayuda. No le pedimos su nombre y no lo contactaremos.",
   needs_title: "¿Necesita ayuda con algo más?",
   sec_help_orgs: 'Para organizaciones',

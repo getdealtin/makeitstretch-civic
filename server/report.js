@@ -52,13 +52,16 @@ import { CANT_USE } from './events.js';
 import { BENCHMARKS } from '../engine/index.js';
 const { tfpPerPersonDay: TFP, snapPerPersonDay: SNAP } = BENCHMARKS;
 
+/** Needs whose chip doesn't show 2-1-1 (owner decision, Dec 7 2026: 211.org says nothing about pets). Same list in public/app.js. */
+export const NO_211_NEEDS = ['pets'];
+
 /** Resource ids by role, from a city's resources: { benefits: [...], food_help: [...] }. */
 export function rolesOf(resources = []) {
   const out = { benefits: [], food_help: [], needs: {}, any_need: [] };
   for (const r of resources) {
     if (r.role && out[r.role]) out[r.role].push(r.id);
     for (const n of r.needs || []) (out.needs[n] ||= []).push(r.id);
-    if (r.phone === '211') out.any_need.push(r.id); // 2-1-1 is shown with every need
+    if (r.phone === '211') out.any_need.push(r.id); // 2-1-1 is shown with every need except NO_211_NEEDS
   }
   return out;
 }
@@ -109,7 +112,7 @@ const LABEL = {
   reason: { halal: 'Not halal', kosher: 'Not kosher', unfamiliar: 'Not a familiar food', diabetic: 'Not OK for diabetes', low_sodium: 'Too much salt', allergy: 'Allergy', no_kitchen: 'No way to cook it', dont_know_how: 'Don’t know how to cook it', spoiled: 'Spoiled or expired', unsaid: 'Reason not given' },
   store: { full: 'Grocery store', dollar: 'Dollar store', corner: 'Corner store' },
   answer: { yes: 'Yes', some: 'Some of it', no: 'No' },
-  need: { rent: 'Rent & utilities', health: 'Health care', childcare: 'Child care & school', jobs: 'Jobs & transportation', id: 'Replacing an ID' },
+  need: { rent: 'Rent & utilities', health: 'Health care', childcare: 'Child care & school', jobs: 'Jobs & transportation', id: 'Replacing an ID', pets: 'Pet food & care' },
 };
 const langName = code => { try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(code) || code; } catch { return code; } };
 const lab = (map, rows) => rows.map(([k, v]) => [map[k] || k, v]);
@@ -246,7 +249,7 @@ export function cityReport(events, { k = 15, providers = [], from, to, city, rol
   const needTaps = events.filter(e => e.event === 'need_tapped');
   const offers = Object.fromEntries(providers.map(p => [String(p.id), p.offers || []]));
   const openedFor = (sid, need) => helps.some(h => h.session_id === sid && (
-    (h.data.kind === 'resource' && ((roles.needs?.[need] || []).includes(h.data.target) || (roles.any_need || []).includes(h.data.target)))
+    (h.data.kind === 'resource' && ((roles.needs?.[need] || []).includes(h.data.target) || (!NO_211_NEEDS.includes(need) && (roles.any_need || []).includes(h.data.target))))
     || (h.data.kind === 'site' && (offers[h.data.target] || []).includes(need))));
   const ctx = {
     local, county: local.county || 'the rest of the county', districts: districtsOf(local),

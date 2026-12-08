@@ -83,6 +83,26 @@ export const SHARED_LISTINGS = [
       'zh-Hans': { name: '补办丢失的身份证件、出生证明或社会安全卡', description: 'USA.gov 说明每种证件该去哪里申请补办，从驾照或州身份证到出生证明和社会安全卡。该网页为英文。' },
     },
   },
+  {
+    // Owner decision, Dec 7 2026: a "Pet food & care" chip with Pet Help Finder only (no 2-1-1). Checked
+    // Dec 7 2026 in a browser: run by Open Door Veterinary Collective ("a national 501(c)(3) non-profit");
+    // search by service ("Food Pantry and Supplies", "Veterinary Services") and ZIP across the U.S. and
+    // Canada; 77084, 78744 and 15522 each returned pet food pantries, plus national resources. The link
+    // can't carry a ZIP (results pages don't include it), so people enter it there. No language option seen.
+    id: 'pet-help-finder', needs: ['pets'],
+    org: 'Open Door Veterinary Collective',
+    taxonomy: ['1276'],
+    name: 'Pet Help Finder',
+    description: 'Enter your ZIP code to find pet food pantries, low-cost vet care and pet supplies near you.',
+    url: () => 'https://www.pethelpfinder.org/',
+    kind: 'service', audience: 'needs', event: 'resource_clicked',
+    verified: '2026-12-07 opened in a browser; ZIP searches 77084, 78744 and 15522 returned pet food pantries',
+    i18n: {
+      es: { name: 'Pet Help Finder', description: 'Escriba su código postal para encontrar despensas de comida para mascotas, atención veterinaria de bajo costo y artículos para mascotas cerca de usted. La página está en inglés.' },
+      vi: { name: 'Pet Help Finder', description: 'Nhập mã ZIP để tìm nơi phát thức ăn cho thú cưng, dịch vụ thú y giá rẻ và đồ dùng cho thú cưng gần bạn. Trang này bằng tiếng Anh.' },
+      'zh-Hans': { name: 'Pet Help Finder', description: '输入邮政编码，查找附近的宠物食品发放点、低价兽医服务和宠物用品。该网页为英文。' },
+    },
+  },
 ];
 
 /**

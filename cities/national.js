@@ -36,7 +36,8 @@ export default {
   focus_area: null,
   // "Need help with anything else?" on the main site (owner request, Nov 22 2026): national listings only
   // (findhelp, HRSA health centers, free clinics, USA.gov ID replacement) plus 2-1-1.
-  needs: ['rent', 'health', 'childcare', 'jobs', 'id'],
+  // 'pets' (owner decision, Dec 7 2026): Pet Help Finder only, without 2-1-1.
+  needs: ['rent', 'health', 'childcare', 'jobs', 'id', 'pets'],
   // "Where to shop" everywhere (owner decision, Nov 22 2026): every U.S. grocery store and farmers market on
   // USDA's SNAP list (scripts/build-snap-stores.py --national). No WIC, Double Up or hours notes: those are
   // shown only where a city has checked them. No bus trip planner: Directions opens the person's maps app.

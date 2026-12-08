@@ -143,6 +143,7 @@ export default {
   need_health: "Chăm sóc sức khỏe",
   need_rent: "Tiền nhà và tiện ích",
   need_id: "Làm lại giấy tờ tùy thân",
+  need_pets: "Thức ăn và chăm sóc thú cưng",
   needs_hint: "Chạm vào một mục để xem nơi nhận trợ giúp. Chúng tôi không hỏi tên bạn và sẽ không liên lạc với bạn.",
   needs_title: "Bạn cần giúp gì thêm không?",
   sec_help_orgs: 'Dành cho các tổ chức',
