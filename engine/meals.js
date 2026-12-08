@@ -19,8 +19,9 @@
 //   4. If even the cheapest meals cost more than the budget, the plan covers the days it can and
 //      says so, instead of quietly giving less food.
 //
-// Each meal also gets one alternative that keeps the plan within budget. Swapping recomputes the
-// list (rebuildList), so whatever someone picks, everything they need is on it.
+// Each meal also gets up to SWAP_OPTIONS alternatives that keep the plan within budget, its own: no two
+// meals offer the same one (owner decision, Dec 8 2026). Swapping recomputes the list (rebuildList), so
+// whatever someone picks, everything they need is on it.
 // Deterministic: same inputs, same plan. No DOM, runs on the server or in the browser.
 
 import { FOOD_DB } from './food-db.js';
@@ -41,6 +42,8 @@ export const SHORT_MENU = { breakfast: 2, lunch: 2, dinner: 3 };
  * a cheap ingredient (canned tomatoes) can't take over the menu. Staples and seasonings are exempt.
  */
 export const CAP_SHARE = 0.25;
+/** Options Swap steps through for each meal before coming back to it (owner decision, Dec 8 2026). */
+export const SWAP_OPTIONS = 3;
 export const CAP_EXEMPT = new Set(['rice', 'drybeans', 'blackbeans', 'kidneybean', 'onions', 'oil', 'oliveoil', 'garlic']);
 /** How far a set of meals goes over the cap: 0 = within it. */
 export function capExcess(assigned) {
@@ -530,20 +533,37 @@ export function planMeals(input, prices, recipes) {
     // An extra food group never pushes out the daily fruit (topUp drops the fruit when it can't fit).
     if (t.cost <= budget && t.kcal >= Math.min(current.kcal, FLOOR_KCAL * people * d) && (t.fruit || !before.fruit)) Object.assign(balance, trial);
   }
-  // One alternative per meal that keeps the whole plan within budget.
+  // Alternatives per meal (owner decision, Dec 8 2026): up to SWAP_OPTIONS each, best first, every one
+  // keeping the whole plan within budget. A meal's options are its own: not on the menu, not offered for
+  // another meal, and not a near copy (same foods or same name) of a menu meal or of another option. If a
+  // meal would get none that way, it falls back to the single alternative it had before (which may be shared).
   const inMenu = new Set(SLOTS.flatMap(sl => menu[sl].map(r => r.id)));
-  const altFor = {};
+  const looks = c => [`s:${c.sig}`, `t:${String(c.recipe.title || '').trim().toLowerCase()}`];
+  // Everything on the plan as made (assigned, which can hold a meal the variety menu no longer lists).
+  const onPlan = new Set(assigned.map(x => x.rec.id));
+  const taken = new Set(assigned.flatMap(x => looks(x.rec)));
+  const altsFor = {};
+  const sharedAlts = []; // meals that fell back to a shared alternative (tight budgets)
+  const fits = (sl, r, c) => {
+    const swapped = assigned.map(x => (x.slot === sl && x.rec.id === r.id ? { ...x, rec: c } : x));
+    if (capExcess(swapped).excess > capExcess(assigned).excess) return false;
+    return topUp(kitchen, swapped, { people, days: d, budget }, balance).cost <= budget;
+  };
   for (const sl of SLOTS) for (const r of menu[sl]) {
     const others = pools[sl].filter(c => c.id !== r.id).sort((a, b) => Number(inMenu.has(a.id)) - Number(inMenu.has(b.id)) || b.quality - a.quality ||
       (seed === null ? a.cost - b.cost : tieRank(a) - tieRank(b)));
+    const mine = [];
     for (const c of others) {
-      const swapped = assigned.map(x => (x.slot === sl && x.rec.id === r.id ? { ...x, rec: c } : x));
-      if (capExcess(swapped).excess > capExcess(assigned).excess) continue;
-      if (topUp(kitchen, swapped, { people, days: d, budget }, balance).cost <= budget) { altFor[`${sl}:${r.id}`] = c; break; }
+      if (mine.length >= SWAP_OPTIONS) break;
+      if (inMenu.has(c.id) || onPlan.has(c.id) || looks(c).some(k => taken.has(k)) || !fits(sl, r, c)) continue;
+      mine.push(c);
+      looks(c).forEach(k => taken.add(k));
     }
+    if (!mine.length) { const c = others.find(c => fits(sl, r, c)); if (c) { mine.push(c); sharedAlts.push(`${sl}:${r.id}`); } }
+    if (mine.length) altsFor[`${sl}:${r.id}`] = mine;
   }
   // varietyEnd: the menu as the variety pass left it, so engine/principles.js can check its work.
-  const state = { input: { ...input, days }, kitchen, assigned, altFor, coveredDays: d, budget, balance, varietyEnd, communityTurn };
+  const state = { input: { ...input, days }, kitchen, assigned, altsFor, sharedAlts, coveredDays: d, budget, balance, varietyEnd, communityTurn };
   const weeks = [];
   for (let day = 0; day < days; day++) {
     const w = Math.floor(day / 7);
@@ -553,8 +573,7 @@ export function planMeals(input, prices, recipes) {
     const entry = { dayName: DAY_NAMES[day % 7], leftover: false };
     for (const sl of SLOTS) {
       const a = assigned.find(x => x.day === day && x.slot === sl);
-      const alt = altFor[`${sl}:${a.rec.id}`];
-      entry[sl] = alt ? [a.rec.recipe, alt.recipe] : [a.rec.recipe];
+      entry[sl] = [a.rec.recipe, ...(altsFor[`${sl}:${a.rec.id}`] || []).map(c => c.recipe)];
     }
     weeks[w].push(entry);
   }
@@ -564,15 +583,27 @@ export function planMeals(input, prices, recipes) {
 }
 
 /**
- * The list and totals for the meals chosen. swaps: keys "w-d-slot" where the person picked the
- * alternative. Used after every swap, so the list always matches the meals.
+ * A swap as kept in a plan link: "w-d-slot" is the meal's 1st option (links from before Dec 8 2026 hold only
+ * these), "w-d-slot:2" and "w-d-slot:3" its 2nd and 3rd. → [key, option number], or null if malformed.
+ */
+export function parseSwap(s) {
+  const m = /^(\d{1,2}-\d-(?:breakfast|lunch|dinner))(?::([2-9]))?$/.exec(String(s));
+  return m ? [m[1], m[2] ? Number(m[2]) : 1] : null;
+}
+/** The other way: a meal's key and the option chosen (1 = first alternative). */
+export const swapCode = (key, n) => (n === 1 ? key : `${key}:${n}`);
+
+/**
+ * The list and totals for the meals chosen. swaps: codes from swapCode ("w-d-slot" or "w-d-slot:n") for
+ * the meals where the person picked an alternative. Used after every swap, so the list always matches the meals.
  */
 export function rebuildList(state, swaps = []) {
   const { kitchen, input, budget, coveredDays } = state;
-  const swapped = new Set(swaps);
+  const picked = new Map(swaps.map(parseSwap).filter(Boolean));
   const assigned = state.assigned.map(x => {
-    if (!swapped.has(x.key)) return x;
-    const alt = state.altFor[`${x.slot}:${x.rec.id}`];
+    const n = picked.get(x.key);
+    if (!n) return x;
+    const alt = state.altsFor[`${x.slot}:${x.rec.id}`]?.[n - 1];
     return alt ? { ...x, rec: alt } : x;
   });
   // Swaps can cost more than the meals they replace: drop the extras (milk, a second fruit, the

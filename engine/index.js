@@ -5,7 +5,7 @@ export { resolvePrices, applyStoreAdjustments, FLOOR_KCAL } from './pricing.js';
 export { indexRecipes } from './recipes.js';
 import { planMeals as plan } from './meals.js';
 import { checkPrinciples } from './principles.js';
-export { rebuildList, MENU_SIZE, LIGHT, VARIETY_KCAL_GIVE } from './meals.js';
+export { rebuildList, parseSwap, swapCode, SWAP_OPTIONS, MENU_SIZE, LIGHT, VARIETY_KCAL_GIVE } from './meals.js';
 export { PRINCIPLES, checkPrinciples } from './principles.js';
 
 /** Plan meals and the list (engine/meals.js), checked against the engine's principles (engine/principles.js). */

@@ -63,7 +63,8 @@ export function unpackPlan(o) {
       ...(Number.isInteger(o.x) && o.x >= 0 && o.x < 2 ** 31 ? { seed: o.x } : {}),
       ...(Array.isArray(o.y) && o.y.length ? { recent: o.y.filter(n => Number.isInteger(n) && n > 0 && n < 100000).slice(0, 30) } : {}),
     },
-    swaps: (Array.isArray(o.w) ? o.w : []).filter(k => /^\d{1,2}-\d-(breakfast|lunch|dinner)$/.test(k)),
+    // "w-d-slot" = a meal's 1st alternative (all links before Dec 8 2026); "w-d-slot:2" / ":3" its 2nd and 3rd.
+    swaps: (Array.isArray(o.w) ? o.w : []).filter(k => /^\d{1,2}-\d-(breakfast|lunch|dinner)(:[2-9])?$/.test(k)),
     checked: (Array.isArray(o.k) ? o.k : []).filter(k => /^[a-z]{2,20}(\.\d{1,2})?$/.test(k)), // week 2+ items: id.week
   };
 }

@@ -7,7 +7,7 @@ import en from './i18n/en.js';
 import { ART } from './art.js';
 import { LANGS, pickLang, rememberLang, loadLang } from './i18n/index.js';
 import {
-  planMeals, rebuildList, LEAVE_OUT, DIETS, DIET_NOTE_KEYS, groupShoppingList, zipToInfo,
+  planMeals, rebuildList, parseSwap, swapCode, LEAVE_OUT, DIETS, DIET_NOTE_KEYS, groupShoppingList, zipToInfo,
   matchBox, BOX_GROUPS, foodLabel, findBoxFood, cleanFoodWord, INGREDIENT_FOODS, PANTRY_BASICS,
   twistsFor, TWIST_REPEATS, BENCHMARKS,
 } from '/engine/index.js';
@@ -1133,12 +1133,16 @@ function renderResults(plan, restore = {}) {
   const dietNotes = DIETS.filter(d => (input.avoid || []).includes(d)).map(d => DIET_NOTE_KEYS[d]);
   let nItems = s.cart.length;
 
-  // Which option is chosen per meal slot: key "w-d-slot" → index (0 = main pick, 1 = alternate).
+  // Which option is chosen per meal slot: key "w-d-slot" → index (0 = the plan's pick, 1-3 = its alternatives;
+  // owner decision, Dec 8 2026: Swap steps through them and back).
   const choice = {};
-  for (const k of restore.swaps || []) {
-    const [w, d, sl] = k.split('-');
-    if (weeks[w]?.[d]?.[sl]?.[1]) choice[k] = 1;
+  for (const code of restore.swaps || []) {
+    const [k, n] = parseSwap(code) || [];
+    const [w, d, sl] = String(k).split('-');
+    if (weeks[w]?.[d]?.[sl]?.[n]) choice[k] = n;
   }
+  /** The swaps as a plan link keeps them. */
+  const swapCodes = () => Object.keys(choice).filter(k => choice[k] > 0).map(k => swapCode(k, choice[k]));
   // The meals on the plan as it stands (with swaps).
   const planMealIds = () => [...new Set(weeks.flatMap((wk, wi) => wk.flatMap((d, di) => ['breakfast', 'lunch', 'dinner']
     .map(sl => d[sl]?.[choice[`${wi}-${di}-${sl}`] || 0]?.id)).filter(Number.isInteger)))];
@@ -1307,7 +1311,7 @@ function renderResults(plan, restore = {}) {
   // Keep this plan: the link, the saved copy and the text/email bodies all follow the live state.
   const title = t('res_title', { days: input.days });
   const currentHash = () => planHash(packPlan(answers, {
-    swaps: Object.keys(choice).filter(k => choice[k] === 1),
+    swaps: swapCodes(),
     checked: [...app.querySelectorAll('.row input:checked')].map(x => x.dataset.item),
   }));
   const sync = wireKeep({
@@ -1349,7 +1353,7 @@ function renderResults(plan, restore = {}) {
   const refreshList = () => {
     if (!plan.state) return;
     const kept = new Set([...app.querySelectorAll('.row input:checked')].map(x => x.dataset.item));
-    s = { ...s, ...rebuildList(plan.state, Object.keys(choice).filter(k => choice[k] === 1)) };
+    s = { ...s, ...rebuildList(plan.state, swapCodes()) };
     shopping = groupShoppingList(s.cart);
     nItems = s.cart.length;
     const rows = app.querySelector('#list-rows');
@@ -1365,7 +1369,7 @@ function renderResults(plan, restore = {}) {
     if (card) card.innerHTML = `${esc(t('hub_list_sub', { n: nItems, total: money(s.spent) }))}<span class="hub-done" id="hub-done"></span>`;
     updateDone();
   };
-  if (Object.values(choice).some(v => v === 1)) refreshList(); // a saved plan with swaps
+  if (Object.values(choice).some(v => v > 0)) refreshList(); // a saved plan with swaps
 
   // One week at a time.
   let wk = 0;
@@ -1377,21 +1381,22 @@ function renderResults(plan, restore = {}) {
   app.querySelector('#wk-prev')?.addEventListener('click', () => showWeek(wk - 1));
   app.querySelector('#wk-next')?.addEventListener('click', () => showWeek(wk + 1));
 
-  // Swap a meal for its alternate (from the recipe dialog or a Swap button): every place that meal
-  // shows (the glance and the meal plan) and the shopping list update.
+  // Swap a meal for its next option (from the recipe dialog or a Swap button), and after the last one back to
+  // the plan's pick: every place that meal shows (the glance and the meal plan) and the shopping list update.
   const doSwap = key => {
     const [w, d, sl] = key.split('-');
     const opts = weeks[w][d][sl];
-    const ci = 1 - (choice[key] || 0);
+    const was = choice[key] || 0;
+    const ci = (was + 1) % opts.length;
     choice[key] = ci;
-    track('meal_swapped', { recipe: opts[ci].id, from: opts[1 - ci].id });
+    track('meal_swapped', { recipe: opts[ci].id, from: opts[was].id });
     app.querySelectorAll(`.meal-pick[data-key="${key}"]`).forEach(x => { x.innerHTML = esc(rTitle(opts[ci])) + commTag(opts[ci]); });
     refreshList();
     app.querySelector('#announce').textContent = t('swapped_list', { title: rTitle(opts[ci]) });
     sync();
   };
-  // Meals: recipe + swap to the alternate. After a swap the dialog stays open on the
-  // new meal's recipe, with the swapped-out meal offered as the way back.
+  // Meals: recipe + the next option. After a swap the dialog stays open on the new meal's recipe, offering
+  // the next option; on the last option it offers the plan's own pick as the way back.
   const showMeal = (b, justSwapped = false) => {
     const [w, d, sl] = b.dataset.key.split('-');
     const opts = weeks[w][d][sl];
@@ -1404,10 +1409,11 @@ function renderResults(plan, restore = {}) {
       !onList.some(id => id.includes(word.replace(/ /g, '')) || word.includes(id)));
     const times = timesChosen(opts[ci].id);
     const twists = twistsHtml(opts[ci], times, onList);
-    openRecipe(opts[ci], opts[1 - ci] ? {
+    const next = (ci + 1) % opts.length;
+    openRecipe(opts[ci], opts.length > 1 ? {
       missing, twists,
-      justSwapped,
-      alt: opts[1 - ci],
+      justSwapped, back: next === 0,
+      alt: opts[next],
       onSwap: () => { doSwap(b.dataset.key); showMeal(b, true); },
     } : { missing, twists });
   };
@@ -1553,7 +1559,7 @@ function wireKeep({ title, savedTitle, detail, kind, hash, text, meals = () => u
 }
 
 
-function openRecipe(r, { alt, onSwap, missing, justSwapped, twists = '' } = {}) {
+function openRecipe(r, { alt, onSwap, missing, justSwapped, back = justSwapped, twists = '' } = {}) {
   const dlg = app.querySelector('#recipe');
   dlg.querySelector('.dialog-body').classList.toggle('recipe-community', !!r.community); // the green card
   dlg.querySelector('.dialog-body').innerHTML = `
@@ -1571,9 +1577,9 @@ function openRecipe(r, { alt, onSwap, missing, justSwapped, twists = '' } = {}) 
     <h3>${esc(t('steps'))}</h3>
     <p>${esc(rSteps(r))}</p>`}
     ${twists}
-    ${alt ? `<div class="alt"><p class="eyebrow">${esc(justSwapped ? t('swap_back') : t('another_option'))}</p>
+    ${alt ? `<div class="alt"><p class="eyebrow">${esc(back ? t('swap_back') : t('another_option'))}</p>
       <p class="alt-title">${esc(rTitle(alt))}</p>
-      <button type="button" class="btn ${justSwapped ? 'btn-ghost' : 'btn-primary'}" id="swap">${esc(justSwapped ? t('switch_back') : t('use_instead'))}</button></div>` : ''}`;
+      <button type="button" class="btn ${back ? 'btn-ghost' : 'btn-primary'}" id="swap">${esc(back ? t('switch_back') : t('use_instead'))}</button></div>` : ''}`;
   dlg.querySelector('#close').onclick = () => dlg.close();
   dlg.querySelector('#swap')?.addEventListener('click', onSwap);
   dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
