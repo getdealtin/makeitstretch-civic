@@ -539,8 +539,7 @@ export function planMeals(input, prices, recipes) {
   // meal would get none that way, it falls back to the single alternative it had before (which may be shared).
   const inMenu = new Set(SLOTS.flatMap(sl => menu[sl].map(r => r.id)));
   const looks = c => [`s:${c.sig}`, `t:${String(c.recipe.title || '').trim().toLowerCase()}`];
-  // Everything on the plan as made (assigned, which can hold a meal the variety menu no longer lists).
-  const onPlan = new Set(assigned.map(x => x.rec.id));
+  // Food sets and names already used: the plan's meals, then each option as it is chosen.
   const taken = new Set(assigned.flatMap(x => looks(x.rec)));
   const altsFor = {};
   const sharedAlts = []; // meals that fell back to a shared alternative (tight budgets)
@@ -555,7 +554,7 @@ export function planMeals(input, prices, recipes) {
     const mine = [];
     for (const c of others) {
       if (mine.length >= SWAP_OPTIONS) break;
-      if (inMenu.has(c.id) || onPlan.has(c.id) || looks(c).some(k => taken.has(k)) || !fits(sl, r, c)) continue;
+      if (inMenu.has(c.id) || looks(c).some(k => taken.has(k)) || !fits(sl, r, c)) continue;
       mine.push(c);
       looks(c).forEach(k => taken.add(k));
     }

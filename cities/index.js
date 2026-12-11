@@ -108,7 +108,7 @@ export function publicConfig(c, { oneSite = false } = {}) {
     id: c.id, name: c.name, place: c.place, tagline: c.tagline, maker: c.maker,
     disclaimer: c.disclaimer, branding: c.branding, price_region: c.price_region,
     price_region_label: c.price_region_label, languages: c.languages,
-    resources: c.resources.map(({ verified, ...r }) => r),
+    resources: c.resources.map(({ verified, ...r }) => r), // drop internal verification notes; the browser never needs them
     i18n: c.i18n || {},
     sources: c.sources || [],
     needs: c.needs || [],

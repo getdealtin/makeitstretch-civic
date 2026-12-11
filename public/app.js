@@ -942,7 +942,7 @@ function shopPanel() {
     <div class="section-head"><h2 id="h-shop">${esc(t('hub_shop'))}</h2></div>
     <div id="shop-body"><p class="muted">${esc(t('loading_data'))}</p></div></section>`;
 }
-async function loadShop(zip, { quiet = false } = {}) {
+async function loadShop(zip) {
   const body = app.querySelector('#shop-body');
   if (!body) return;
   if (!/^\d{5}$/.test(zip || '')) {

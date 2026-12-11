@@ -40,7 +40,7 @@ const ONE_SITE = process.env.ONE_SITE !== 'off';
 const NIH = JSON.parse(readFileSync(path.join(__dirname, 'data', 'nih-recipes.json'), 'utf8'));
 const SIMPLE = JSON.parse(readFileSync(path.join(__dirname, 'data', 'simple-meals.json'), 'utf8')).recipes;
 const RECIPES = [...indexRecipes(JSON.parse(readFileSync(path.join(__dirname, 'data', 'seed-recipes.json'), 'utf8'))),
-  ...NIH.recipes.map(({ es, key, ...r }) => r), ...SIMPLE];
+  ...NIH.recipes.map(({ es, key, ...r }) => r), ...SIMPLE]; // NIH entries minus their Spanish text (es) and short name (key), which planning doesn't use
 
 const app = express();
 app.disable('x-powered-by');
@@ -345,7 +345,7 @@ app.get('/qr.svg', async (req, res) => {
 // it shows the old project landing page instead (public/landing.html, kept unchanged for that). City
 // subdomains always show their tool. Outside production, /?site=landing previews the landing page.
 const LANDING_HOSTS = ['makeitstretch.org', 'www.makeitstretch.org'];
-app.get('/', (req, res, next) => {
+app.get('/', (req, res) => {
   const host = (req.headers.host || '').toLowerCase().split(':')[0];
   if ((!ONE_SITE && LANDING_HOSTS.includes(host)) || (ALLOW_CITY_OVERRIDE && req.query.site === 'landing')) return page('landing.html')(req, res);
   page('index.html')(req, res);

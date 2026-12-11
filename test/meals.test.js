@@ -91,7 +91,7 @@ test('swapping meals keeps the list complete and within budget', () => {
     if (!r.state) continue;
     const keys = r.state.assigned.map(x => x.key);
     const swapped = rebuildList(r.state, keys);
-    const picks = r.weeks.flatMap((w, wi) => w.flatMap((d, di) => (d.leftover || d.uncovered ? [] : ['breakfast', 'lunch', 'dinner'].map(sl => d[sl][1] || d[sl][0]))));
+    const picks = r.weeks.flatMap(w => w.flatMap(d => (d.leftover || d.uncovered ? [] : ['breakfast', 'lunch', 'dinner'].map(sl => d[sl][1] || d[sl][0]))));
     assert.deepEqual(missing(swapped, picks), [], JSON.stringify(c));
     // Extras give way first; if the chosen meals alone cost more, the plan says by how much.
     assert.ok(swapped.spent <= c.budget + 1e-9 || swapped.overBudget === +(swapped.spent - c.budget).toFixed(2), `${JSON.stringify(c)} after swaps: ${swapped.spent}`);
